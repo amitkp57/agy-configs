@@ -1,7 +1,8 @@
 {
+  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
   "name": "agy-configs",
   "displayName": "AGY Configs",
-  "version": "0.1.0",
-  "description": "Personal Antigravity custom agents, skills, and rules.",
+  "version": "0.2.0",
+  "description": "Personal Antigravity workspace rules, specialist subagents, and reusable skills.",
   "repository": "https://github.com/amitkp57/agy-configs"
 }
