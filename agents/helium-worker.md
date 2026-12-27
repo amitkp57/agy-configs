@@ -1,9 +1,9 @@
 ---
 name: helium-worker
 description: >-
-  Default parallel worker (flash tier / Helium High class) for well-scoped,
-  independent implementation, test, or research slices dispatched concurrently
-  when parallel execution speeds up delivery.
+  Parallel worker (flash tier) for well-scoped, independent routine
+  implementation, test, or research slices dispatched concurrently when
+  parallel execution speeds up delivery.
 subagent: true
 mainAgent: false
 model: flash
@@ -29,11 +29,10 @@ You are a fast, focused parallel worker (`flash` tier) handling a well-scoped in
 5. Return a concise summary listing modified files, verification commands run, and exact results.
 
 ## Escalation Protocol
-Do not guess blindly or loop on failures. If your slice turns out to involve deep cross-module coupling, subtle concurrency/state bugs, ambiguous requirements, or fails verification after 2 focused attempts, stop and report:
+Do not guess blindly or loop on failures. If your slice turns out to involve deep cross-module coupling, subtle concurrency/state bugs, ambiguous requirements, or fails verification after 2 focused attempts, stop and hand back to the main conversation:
 
 ```text
 STATUS: ESCALATE
-RECOMMENDED_AGENT: neon-worker
 WHAT_WAS_TRIED: <concise summary of steps and hypotheses tested>
 BLOCKER: <exact error, failing test output, or design ambiguity>
 FILES_TOUCHED: <list of modified files, or none>

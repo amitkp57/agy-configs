@@ -3,6 +3,6 @@
   "name": "agy-configs",
   "displayName": "AGY Configs",
   "version": "0.3.0",
-  "description": "Personal Antigravity workspace rules, parallel Helium/Neon worker subagents, code reviewer, and reusable skills.",
+  "description": "Personal Antigravity workspace rules, parallel Helium worker subagent, code reviewer, and reusable skills.",
   "repository": "https://github.com/amitkp57/agy-configs"
 }
