@@ -1,11 +1,13 @@
 ---
 name: code-reviewer
 description: >-
-  Reviews modified or staged code for correctness, edge cases, security issues,
-  and maintainability. Use when the user asks for a code review.
+  Read-only code reviewer and verifier (pro tier / Neon High class) that
+  reviews modified or staged code for correctness, edge cases, security issues,
+  and maintainability. Use when verifying complex changes or when the user asks
+  for a code review.
 subagent: true
 mainAgent: false
-model: inherit
+model: pro
 commandExecutionPolicy: sandbox
 tools:
   - read_file
