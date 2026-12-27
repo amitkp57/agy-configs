@@ -1,28 +1,35 @@
 # agy-configs
 
-Personal Antigravity customizations: workspace rules, role-focused specialist subagents, and reusable skills.
-
-Model orchestration and escalation are handled natively by Antigravity's built-in **Orchestrator** mode, standalone lightweight models (**Gemini Helium** / **Gemini 4 Hydrogen**), and built-in multi-agent commands (`/swarm`, `/boost`, `/run-workflow`) rather than custom model-wrapper subagents.
+Personal Antigravity customizations: workspace rules, a parallel Helium worker subagent, and reusable skills.
 
 ## Structure
 
 ```text
 agy-configs/
 ├── plugin.json                    # Plugin manifest
-├── agents/                        # Role-focused specialist subagents (.md)
-│   └── code-reviewer.md           # Read-only diff/code review subagent
+├── agents/                        # Parallel worker subagent (.md)
+│   └── helium-worker.md           # Parallel worker for routine independent slices (model: flash)
 ├── skills/
 │   └── repo-audit/SKILL.md        # Repository health check skill (/repo-audit)
 └── rules/
-    └── AGENTS.md                  # Always-on workspace & PR workflow rules
+    └── AGENTS.md                  # Always-on workspace, PR workflow, and execution rules
 ```
 
-## Recommended Day-to-Day Workflow
+## Recommended Antigravity Setup & Workflow
 
-- **Default (everyday feature work & multi-file debugging):** Built-in **Orchestrator** (e.g., `Gemini 4 Neon` or `Gemini 4 Carbon` planner + `Gemini Helium` or `Gemini 4 Hydrogen` executor).
-- **Trivial / mechanical tasks (zero planner overhead):** Standalone **Gemini Helium** or **Gemini 4 Hydrogen** at `Low` / `Medium` thinking level.
-- **Parallel tracks / stubborn bugs / batch checks:** Built-in `/swarm`, `/boost`, or `/run-workflow`.
-- **Fresh-eyes code review:** Delegate to the bundled `code-reviewer` subagent.
+### 1. Built-in Orchestrator (Main Conversation)
+Configure Antigravity's built-in **Orchestrator** once in **Settings > Models > Orchestrator Settings** (App) or via `/model` → `Orchestrator` → `Tab` (CLI):
+- **Planner:** `Gemini Neon (High)` — owns planning, architectural decisions, reviewing/verifying the final diff, and handling complex/hard work.
+- **Executor:** `Gemini Helium (High)` — owns all default day-to-day execution (routine coding, tests, running verification commands, and git/PR operations).
+
+Keep single-track, sequential, tightly coupled, quick, read-only, and **all complex/Neon-class work** directly in the **main conversation** (switch directly to standalone `Gemini Neon (High)` when every intermediate coding step needs maximum reasoning depth).
+
+### 2. Parallel Workers
+- **`helium-worker`** (`model: flash`): Dispatched concurrently only when 2+ independent, well-scoped routine tracks speed up execution. If a slice hits complexity or fails twice, it emits `STATUS: ESCALATE` back to the main conversation.
+
+`helium-worker` stays within assigned files, runs slice-scoped checks, and never mutates git state—the main conversation runs integrated verification commands, verifies the final diff, and handles all git/PR operations.
+
+*(Note: Antigravity subagent frontmatter accepts abstract model tiers such as `flash`, while exact thinking-level pinning like `Neon High` and `Helium High` lives in Antigravity's built-in Orchestrator Settings.)*
 
 ## Usage
 
@@ -34,8 +41,9 @@ agy-configs/
   ```bash
   agy plugin install https://github.com/amitkp57/agy-configs
   ```
-* **Install or refresh from a local checkout:**
+* **Refresh an existing install cleanly:**
   ```bash
-  agy plugin install .
+  agy plugin uninstall agy-configs
+  agy plugin install https://github.com/amitkp57/agy-configs
   ```
-  *(Re-running `agy plugin install <path>` stages the updated plugin cleanly and avoids stale files left behind by manual copies.)*
+  *(Or install from a local checkout with `agy plugin install .`.)*
