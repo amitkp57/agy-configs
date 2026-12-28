@@ -2,7 +2,7 @@
   "$schema": "https://antigravity.google/schemas/v1/plugin.json",
   "name": "agy-configs",
   "displayName": "AGY Configs",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "description": "Personal Antigravity workspace rules, Helium routine worker subagent, and reusable skills.",
   "repository": "https://github.com/amitkp57/agy-configs"
 }
