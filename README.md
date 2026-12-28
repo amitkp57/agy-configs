@@ -1,35 +1,36 @@
 # agy-configs
 
-Personal Antigravity customizations: workspace rules, a parallel Helium worker subagent, and reusable skills.
+Personal Antigravity customizations: workspace rules, a Helium routine worker subagent, and reusable skills.
 
 ## Structure
 
 ```text
 agy-configs/
 ├── plugin.json                    # Plugin manifest
-├── agents/                        # Parallel worker subagent (.md)
-│   └── helium-worker.md           # Parallel worker for routine independent slices (model: flash)
+├── agents/                        # Worker subagent (.md)
+│   └── helium-worker.md           # Fast routine worker for code, research, emails, docs (model: flash)
 ├── skills/
 │   └── repo-audit/SKILL.md        # Repository health check skill (/repo-audit)
 └── rules/
-    └── AGENTS.md                  # Always-on workspace, PR workflow, and execution rules
+    └── AGENTS.md                  # Always-on workspace, PR workflow, and delegation rules
 ```
 
-## Recommended Antigravity Setup & Workflow
+## Workflow & Setup
 
-### 1. Built-in Orchestrator (Main Conversation)
-Configure Antigravity's built-in **Orchestrator** once in **Settings > Models > Orchestrator Settings** (App) or via `/model` → `Orchestrator` → `Tab` (CLI):
-- **Planner:** `Gemini Neon (High)` — owns planning, architectural decisions, reviewing/verifying the final diff, and handling complex/hard work.
-- **Executor:** `Gemini Helium (High)` — owns all default day-to-day execution (routine coding, tests, running verification commands, and git/PR operations).
+### 1. Main Conversation Model (Planning, Verification & Complex Work)
+Select a frontier primary model in the main conversation such as standalone **`Gemini Neon (High)`**:
+- Owns **all planning**, architectural/design decisions, and **final verification** (reviewing outputs and integrated diffs against requirements).
+- Handles **all complex/hard coding and debugging** directly (cross-module refactors, subtle concurrency/state bugs, deep edge cases, security-sensitive logic)—offloading only routine context-gathering sub-tasks (reading/summarizing code, docs, emails, logs) to `helium-worker`.
+- Keeps conversational replies, quick 1–2 step trivial lookups/edits, and all git/PR operations directly in the main conversation.
 
-Keep single-track, sequential, tightly coupled, quick, read-only, and **all complex/Neon-class work** directly in the **main conversation** (switch directly to standalone `Gemini Neon (High)` when every intermediate coding step needs maximum reasoning depth).
+*(If you instead select Antigravity's built-in **Orchestrator** with `Neon High` + `Helium High`, note that Orchestrator already executes single-track routine steps on Helium in-chat; `helium-worker` then adds value mainly for parallel tracks and offloading bulky email/doc/research context.)*
 
-### 2. Parallel Workers
-- **`helium-worker`** (`model: flash`): Dispatched concurrently only when 2+ independent, well-scoped routine tracks speed up execution. If a slice hits complexity or fails twice, it emits `STATUS: ESCALATE` back to the main conversation.
+### 2. Routine Worker (`helium-worker`, `model: flash`)
+- Handles **multi-step, bulky/noisy, or parallelizable routine work** delegated by the main conversation—reading/summarizing emails, Google Docs, Sheets, Slides, Drive, Calendar, web/codebase research, routine coding, tests, and running verification commands.
+- Invoked with explicit `Model: "flash"` and a self-contained brief, singly for a routine task or concurrently in a single `invoke_subagent` call when 2+ independent tracks can run in parallel.
+- Inherits workspace skills and MCP servers (`inheritMcp: true`), stays within its assigned scope, never spawns nested subagents, never mutates git state, and emits `STATUS: ESCALATE` back to the main conversation if a task proves complex or fails twice.
 
-`helium-worker` stays within assigned files, runs slice-scoped checks, and never mutates git state—the main conversation runs integrated verification commands, verifies the final diff, and handles all git/PR operations.
-
-*(Note: Antigravity subagent frontmatter accepts abstract model tiers such as `flash`, while exact thinking-level pinning like `Neon High` and `Helium High` lives in Antigravity's built-in Orchestrator Settings.)*
+*(Note: Antigravity subagent frontmatter and `invoke_subagent` accept abstract model tiers such as `flash`, while exact thinking-level pinning like `Neon High` lives in Antigravity's model selector.)*
 
 ## Usage
 

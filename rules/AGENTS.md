@@ -9,15 +9,20 @@
   - Wait for review/merge before deleting the branch and updating `main`.
   - If a repository has no remote or the user explicitly requests a direct local commit, follow the user's instruction.
 
-# Execution, Delegation & Parallel Workers
+# Execution & Delegation
 
 *Applies to the primary conversation only (not inside `helium-worker` subagents).*
 
-- **Intended role split (configured via Antigravity Orchestrator Settings: Neon High planner + Helium High executor):**
-  - **Neon High (planner, or standalone when selected):** Planning, architectural decisions, reviewing/verifying the final integrated diff, and all complex/hard coding tasks.
-  - **Helium High (executor) & `helium-worker` (`flash` tier):** Default day-to-day execution—routine coding, tests, running verification commands (builds/linters/test suites), git/PR operations, and well-scoped parallel slices. *(Note: `helium-worker` uses the abstract `flash` tier; subagent frontmatter cannot pin an exact thinking level.)*
-- **Keep single-track and complex/Neon work in the main conversation:** Handle single-track, sequential, tightly coupled, quick, single read-only lookups, and **all complex/hard tasks** (cross-module refactors, subtle concurrency/state bugs, deep edge cases, security-sensitive logic) directly in the main conversation. Do not spawn `helium-worker` for a single isolated task or for complex work.
-- **Fan out to parallel `helium-worker` (`flash`) subagents only when it speeds up execution:** When well-scoped, routine work splits cleanly into 2+ independent tracks (disjoint files/modules, parallel codebase investigations, or independent test/fix slices), launch `helium-worker` subagents concurrently in a single `invoke_subagent` call.
-- **Escalations return to the main conversation:** If a `helium-worker` returns `STATUS: ESCALATE`, review the handoff (`WHAT_WAS_TRIED`, `BLOCKER`, `FILES_TOUCHED`, and current `git diff`) and finish the work directly in the main conversation.
-- **Pin subagent model tier explicitly:** When calling `invoke_subagent` for `helium-worker`, always pass `Model: "flash"` explicitly—do not omit `Model` or pass `Model: "inherit"`, which defaults to inheriting the caller's model.
-- **Parallel safety, verification & integration:** Assign each `helium-worker` explicit, non-overlapping file/directory ownership and targeted slice checks; stop calling tools to wait reactively (never poll). After workers return, run full integrated build/test commands, verify the final diff against requirements, and handle git/PR operations in the main conversation.
+1. **Main conversation model owns planning, verification, and complex work:**
+   - Do all planning, architectural/design decisions, and final verification (reviewing outputs and integrated diffs against requirements) directly in the main conversation.
+   - Handle **all complex/hard implementation and debugging** directly in the main conversation (cross-module refactors, subtle concurrency/state bugs, deep edge cases, security-sensitive logic, ambiguous design work). During a complex task, **only routine information-gathering sub-tasks** (reading/summarizing code, docs, emails, logs, or codebase/web research) may go to `helium-worker`—never delegate the complex coding or design itself.
+   - Keep conversational replies and quick 1–2 step trivial lookups/edits directly in the main conversation without spawning a worker.
+2. **Route routine work to Helium (`helium-worker`, `Model: "flash"`):**
+   - Delegate multi-step, bulky/noisy, or parallelizable routine work to `helium-worker`: reading/summarizing emails, Google Docs, Sheets, Slides, Drive, Calendar, web/codebase research, routine coding, tests, and running verification commands (builds/linters/test suites).
+   - Invoke one `helium-worker` for a single routine task, or launch multiple `helium-worker` subagents concurrently in a single `invoke_subagent` call whenever 2+ independent routine tracks can run in parallel.
+   - Because subagents have no chat history, pass a self-contained brief with exact IDs/URLs/paths, scope constraints, and expected output.
+   - **Pin `Model: "flash"` explicitly** on every `helium-worker` call—never omit `Model` and never pass `Model: "inherit"`, which defaults to inheriting the caller's model.
+3. **Escalations, parallel safety & git/PR:**
+   - If a `helium-worker` hits unexpected complexity or fails twice, it returns `STATUS: ESCALATE` (`WHAT_WAS_TRIED`, `BLOCKER`, `FILES_TOUCHED`); review the handoff and finish the work directly in the main conversation.
+   - For parallel edits, assign each `helium-worker` explicit non-overlapping file/directory ownership and targeted slice checks; stop calling tools to wait reactively (never poll).
+   - A single `helium-worker` runs full verification commands for its task; after **parallel** workers return, run the integrated build/test check (directly or via `helium-worker` if test fixes are needed), then verify the final diff against requirements and perform all git/PR operations in the primary conversation (never inside `helium-worker`).
